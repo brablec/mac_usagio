@@ -1,0 +1,250 @@
+import AppIntents
+import SwiftUI
+import WidgetKit
+
+// MARK: - Konfigurace (pravý klik na widget → Upravit „Usagio“)
+
+enum ResetWeekday: Int, AppEnum {
+    case monday = 2, tuesday = 3, wednesday = 4, thursday = 5, friday = 6, saturday = 7, sunday = 1
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Den" }
+    static var caseDisplayRepresentations: [ResetWeekday: DisplayRepresentation] {
+        [
+            .monday: "Pondělí", .tuesday: "Úterý", .wednesday: "Středa", .thursday: "Čtvrtek",
+            .friday: "Pátek", .saturday: "Sobota", .sunday: "Neděle",
+        ]
+    }
+}
+
+struct PaceConfigIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource { "Reset limitu" }
+    static var description: IntentDescription { "Kdy se resetuje týdenní limit Claude." }
+
+    @Parameter(title: "Den resetu", default: .saturday)
+    var weekday: ResetWeekday
+
+    @Parameter(title: "Hodina", default: 2, inclusiveRange: (0, 23))
+    var hour: Int
+
+    @Parameter(title: "Minuta", default: 0, inclusiveRange: (0, 59))
+    var minute: Int
+
+    var schedule: ResetSchedule {
+        ResetSchedule(weekday: weekday.rawValue, hour: min(max(hour, 0), 23), minute: min(max(minute, 0), 59))
+    }
+}
+
+// MARK: - Timeline
+
+struct PaceEntry: TimelineEntry {
+    let date: Date
+    let snapshot: PaceSnapshot
+    let usage: UsageData?
+}
+
+struct PaceProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> PaceEntry {
+        PaceEntry(date: .now, snapshot: PaceSnapshot(schedule: .default), usage: nil)
+    }
+
+    func snapshot(for configuration: PaceConfigIntent, in context: Context) async -> PaceEntry {
+        PaceEntry(date: .now, snapshot: PaceSnapshot(schedule: configuration.schedule), usage: UsageStore.load())
+    }
+
+    func timeline(for configuration: PaceConfigIntent, in context: Context) async -> Timeline<PaceEntry> {
+        let schedule = configuration.schedule
+        let usage = UsageStore.load()
+        let cal = Calendar.current
+        let now = Date.now
+        let minute = cal.component(.minute, from: now)
+        let base = cal.date(bySetting: .second, value: 0, of: cal.date(byAdding: .minute, value: -(minute % 10), to: now) ?? now) ?? now
+        var entries = [PaceEntry(date: now, snapshot: PaceSnapshot(schedule: schedule, now: now), usage: usage)]
+        for i in 1...72 {
+            let d = base.addingTimeInterval(Double(i) * 600)
+            entries.append(PaceEntry(date: d, snapshot: PaceSnapshot(schedule: schedule, now: d), usage: usage))
+        }
+        // Nová data dodá aplikace přes reloadAllTimelines; tohle je jen pojistka.
+        return Timeline(entries: entries, policy: .after(now.addingTimeInterval(15 * 60)))
+    }
+}
+
+// MARK: - Vzhled
+
+struct UsagioWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: PaceEntry
+    var familyOverride: WidgetFamily? = nil
+
+    var body: some View {
+        switch familyOverride ?? family {
+        case .systemSmall: small
+        case .systemLarge: large
+        default: medium
+        }
+    }
+
+    private var s: PaceSnapshot { entry.snapshot }
+    /// 0…1, nil když data nejsou
+    private var actual: Double? { entry.usage?.weeklyPercent.map { $0 / 100 } }
+    private var status: PaceStatus? { actual.map { PaceStatus(actual: $0 * 100, pace: s.fraction * 100) } }
+
+    private var small: some View {
+        VStack(spacing: 7) {
+            PaceRing(pace: s.fraction, actual: actual, lineWidth: 11, labelInset: 2.7)
+            if let status {
+                Text(status.text)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(PaceStyle.color(for: status))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            } else {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.clockwise")
+                    Text(s.remainingText)
+                }
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.white.opacity(0.65))
+            }
+        }
+    }
+
+    private var medium: some View {
+        HStack(spacing: 16) {
+            PaceRing(pace: s.fraction, actual: actual, lineWidth: 11, showsCaption: false)
+            VStack(alignment: .leading, spacing: 5) {
+                header(compact: true)
+                if let actual, let status {
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        mini("Vyčerpáno", (actual * 100).czPercent, PaceStyle.color(for: status))
+                        mini("Optimálně", (s.fraction * 100).czPercent, .white)
+                    }
+                    Text(status.text + footerSuffix)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                } else {
+                    Text("Optimálně vyčerpáno")
+                        .font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
+                    Text((s.fraction * 100).czPercent)
+                        .font(.system(size: 26, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                }
+                Spacer(minLength: 0)
+                WeekBar(snapshot: s, actual: actual, height: 7)
+            }
+        }
+    }
+
+    private var large: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            header(compact: false)
+            HStack(spacing: 18) {
+                PaceRing(pace: s.fraction, actual: actual, lineWidth: 14)
+                    .frame(width: 130, height: 130)
+                VStack(alignment: .leading, spacing: 9) {
+                    if let actual, let status {
+                        stat("Skutečně vyčerpáno", (actual * 100).czPercent, PaceStyle.color(for: status))
+                        stat("Optimálně", (s.fraction * 100).czPercent)
+                        stat("Stav", status.text, PaceStyle.color(for: status), size: 15)
+                    } else {
+                        stat("Optimálně vyčerpáno", (s.fraction * 100).czPercent)
+                        stat("Zbývá", (100 - s.fraction * 100).czPercent)
+                    }
+                    stat("Denní rozpočet", "≈ " + s.dailyBudget.czPercent, size: 15)
+                }
+            }
+            if let actual, s.fraction > 0.03 {
+                let projected = actual / s.fraction * 100
+                HStack(spacing: 6) {
+                    Image(systemName: projected > 100 ? "exclamationmark.triangle.fill" : "chart.line.uptrend.xyaxis")
+                        .foregroundStyle(projected > 100 ? PaceStyle.bad : PaceStyle.good)
+                    Text(projected > 100
+                         ? "Při tomhle tempu dojde limit za \(PaceSnapshot.duration((1 - actual) / (actual / s.nextReset.timeIntervalSince(s.lastReset) / s.fraction)))"
+                         : "Při tomhle tempu skončíš týden na \(Int(projected.rounded())) %")
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .font(.system(size: 12, weight: .medium))
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+            }
+            if let sp = entry.usage?.sessionPercent {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("5h okno").foregroundStyle(.white.opacity(0.6))
+                        Spacer()
+                        Text(sp.czPercent).foregroundStyle(.white)
+                    }
+                    .font(.system(size: 11, weight: .medium))
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.white.opacity(0.10))
+                            Capsule().fill(Color.white.opacity(0.55)).frame(width: max(g.size.width * min(sp / 100, 1), 5))
+                        }
+                    }
+                    .frame(height: 5)
+                }
+            }
+            Spacer(minLength: 0)
+            WeekBar(snapshot: s, actual: actual, height: 10)
+            if let u = entry.usage {
+                Text("Aktualizováno \(u.ageText)" + (u.error.map { " · \($0)" } ?? ""))
+                    .font(.system(size: 9))
+                    .foregroundStyle(.white.opacity(0.4))
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private var footerSuffix: String {
+        guard let u = entry.usage else { return "" }
+        return u.isStale ? " · data \(u.ageText)" : ""
+    }
+
+    private func header(compact: Bool) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: "sparkle")
+                .foregroundStyle(PaceStyle.accent)
+            Text("Claude limit")
+                .foregroundStyle(.white)
+                .fixedSize()
+            Spacer(minLength: 4)
+            Text(compact ? "↻ \(s.remainingText)" : "reset \(s.resetLabel) · \(s.remainingText)")
+                .foregroundStyle(.white.opacity(0.55))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .font(.system(size: 11, weight: .semibold))
+    }
+
+    private func mini(_ title: String, _ value: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.system(size: 10)).foregroundStyle(.white.opacity(0.6))
+            Text(value).font(.system(size: 19, weight: .bold, design: .rounded)).foregroundStyle(color)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+    }
+
+    private func stat(_ title: String, _ value: String, _ color: Color = .white, size: CGFloat = 20) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
+            Text(value).font(.system(size: size, weight: .bold, design: .rounded)).foregroundStyle(color)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+    }
+}
+
+struct UsagioWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "UsagioPace", intent: PaceConfigIntent.self, provider: PaceProvider()) { entry in
+            UsagioWidgetView(entry: entry)
+                .containerBackground(for: .widget) { PaceStyle.background }
+        }
+        .configurationDisplayName("Claude limit – tempo")
+        .description("Skutečné vs. optimální čerpání týdenního limitu.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+@main
+struct UsagioWidgetBundle: WidgetBundle {
+    var body: some Widget { UsagioWidget() }
+}

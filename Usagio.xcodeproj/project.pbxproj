@@ -1,0 +1,453 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3A55EE85BAB7FE903C4B5976 /* PaceCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289468A0DD208877AC131146 /* PaceCore.swift */; };
+		3B1134A26444A6964C123F24 /* PaceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9D1AC9585FDE3C2BB82D8B /* PaceViews.swift */; };
+		4A3BF888B3A5FD8ADB8CDF34 /* UsageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8D6AFBF8B19C0807CA4B0A /* UsageStore.swift */; };
+		4CC2DA5A236A239C91603B30 /* UsageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8D6AFBF8B19C0807CA4B0A /* UsageStore.swift */; };
+		4E0B432FA683F0B7731640F0 /* UsageFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 968B52DCC789E14ED116C6B6 /* UsageFetcher.swift */; };
+		740B8EDA44B47620423F8623 /* UsagioWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45204CB51D34E7F6092CA05 /* UsagioWidget.swift */; };
+		75514971A628199C749FD970 /* UsagioWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 901CA516E98F1CAE956DCEB8 /* UsagioWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7BF7FD07E0716563B685D086 /* UsagioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDA0F51D72276F8D04273B23 /* UsagioApp.swift */; };
+		BD1187F471E66C02F48679BB /* PaceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9D1AC9585FDE3C2BB82D8B /* PaceViews.swift */; };
+		EF1E633BD5AE0655FBAF6475 /* PaceCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289468A0DD208877AC131146 /* PaceCore.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CA442B869A272A581E1D7839 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 25C286E04973ED700B70BF3D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 73F101D2C786EBA14FA79AC2;
+			remoteInfo = UsagioWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		DC362FD5B7EF239A801B7D61 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				75514971A628199C749FD970 /* UsagioWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		02813B874906E03842730BEE /* Usagio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Usagio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		289468A0DD208877AC131146 /* PaceCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaceCore.swift; sourceTree = "<group>"; };
+		901CA516E98F1CAE956DCEB8 /* UsagioWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = UsagioWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		968B52DCC789E14ED116C6B6 /* UsageFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageFetcher.swift; sourceTree = "<group>"; };
+		AA3B09DEC7F29221EA1863FE /* Usagio.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Usagio.entitlements; sourceTree = "<group>"; };
+		AECD44A6A9F3641826672CDF /* UsagioWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsagioWidget.entitlements; sourceTree = "<group>"; };
+		AF8D6AFBF8B19C0807CA4B0A /* UsageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageStore.swift; sourceTree = "<group>"; };
+		CDA0F51D72276F8D04273B23 /* UsagioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsagioApp.swift; sourceTree = "<group>"; };
+		EA9D1AC9585FDE3C2BB82D8B /* PaceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaceViews.swift; sourceTree = "<group>"; };
+		ECDC780E38F00F979451EDAC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F45204CB51D34E7F6092CA05 /* UsagioWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsagioWidget.swift; sourceTree = "<group>"; };
+		FAA5DE76F348CCED426EC569 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		2772E8F5658FC5EE19C5B93C /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				289468A0DD208877AC131146 /* PaceCore.swift */,
+				EA9D1AC9585FDE3C2BB82D8B /* PaceViews.swift */,
+				AF8D6AFBF8B19C0807CA4B0A /* UsageStore.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		494A18D0BBB322AD0ECF5DC1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				02813B874906E03842730BEE /* Usagio.app */,
+				901CA516E98F1CAE956DCEB8 /* UsagioWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BAA28A3D8CC8FEF25B17E413 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				FAA5DE76F348CCED426EC569 /* Info.plist */,
+				AECD44A6A9F3641826672CDF /* UsagioWidget.entitlements */,
+				F45204CB51D34E7F6092CA05 /* UsagioWidget.swift */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		C8280B48BFA4A2240EBF337B = {
+			isa = PBXGroup;
+			children = (
+				EF8B125DA9D8D301F6F2CB47 /* App */,
+				2772E8F5658FC5EE19C5B93C /* Shared */,
+				BAA28A3D8CC8FEF25B17E413 /* Widget */,
+				494A18D0BBB322AD0ECF5DC1 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EF8B125DA9D8D301F6F2CB47 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				ECDC780E38F00F979451EDAC /* Info.plist */,
+				968B52DCC789E14ED116C6B6 /* UsageFetcher.swift */,
+				AA3B09DEC7F29221EA1863FE /* Usagio.entitlements */,
+				CDA0F51D72276F8D04273B23 /* UsagioApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		73F101D2C786EBA14FA79AC2 /* UsagioWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 118AF80E5CEC773A82B84597 /* Build configuration list for PBXNativeTarget "UsagioWidget" */;
+			buildPhases = (
+				7E6C2FCFC7A7D2261D3C9BCC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = UsagioWidget;
+			packageProductDependencies = (
+			);
+			productName = UsagioWidget;
+			productReference = 901CA516E98F1CAE956DCEB8 /* UsagioWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D92CCE84D32A70152F396B1C /* Usagio */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B625A0BE4081EFAEA19D49E /* Build configuration list for PBXNativeTarget "Usagio" */;
+			buildPhases = (
+				E64A15A91010BEABE7C34FDD /* Sources */,
+				DC362FD5B7EF239A801B7D61 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				79AC5F028F9F1B788933605E /* PBXTargetDependency */,
+			);
+			name = Usagio;
+			packageProductDependencies = (
+			);
+			productName = Usagio;
+			productReference = 02813B874906E03842730BEE /* Usagio.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		25C286E04973ED700B70BF3D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					73F101D2C786EBA14FA79AC2 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					D92CCE84D32A70152F396B1C = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = FAF4543B56DEB8BCD81F2B34 /* Build configuration list for PBXProject "Usagio" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C8280B48BFA4A2240EBF337B;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 494A18D0BBB322AD0ECF5DC1 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D92CCE84D32A70152F396B1C /* Usagio */,
+				73F101D2C786EBA14FA79AC2 /* UsagioWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7E6C2FCFC7A7D2261D3C9BCC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3A55EE85BAB7FE903C4B5976 /* PaceCore.swift in Sources */,
+				3B1134A26444A6964C123F24 /* PaceViews.swift in Sources */,
+				4CC2DA5A236A239C91603B30 /* UsageStore.swift in Sources */,
+				740B8EDA44B47620423F8623 /* UsagioWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E64A15A91010BEABE7C34FDD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EF1E633BD5AE0655FBAF6475 /* PaceCore.swift in Sources */,
+				BD1187F471E66C02F48679BB /* PaceViews.swift in Sources */,
+				4E0B432FA683F0B7731640F0 /* UsageFetcher.swift in Sources */,
+				4A3BF888B3A5FD8ADB8CDF34 /* UsageStore.swift in Sources */,
+				7BF7FD07E0716563B685D086 /* UsagioApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		79AC5F028F9F1B788933605E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 73F101D2C786EBA14FA79AC2 /* UsagioWidget */;
+			targetProxy = CA442B869A272A581E1D7839 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0BABBAD43CF76E6E8ABF67CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widget/UsagioWidget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cz.brablec.usagio.widget;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		138FF4B55ACB84B4161609D2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1AD08F251C667F83CA45E13E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widget/UsagioWidget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cz.brablec.usagio.widget;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		2381524C9DCF796F1B867BAB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		458220E68CA5FB8405E5A62E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Usagio.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cz.brablec.usagio;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		9FC1EAF3E49A101CB7E0CFA9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Usagio.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cz.brablec.usagio;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		118AF80E5CEC773A82B84597 /* Build configuration list for PBXNativeTarget "UsagioWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1AD08F251C667F83CA45E13E /* Debug */,
+				0BABBAD43CF76E6E8ABF67CD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4B625A0BE4081EFAEA19D49E /* Build configuration list for PBXNativeTarget "Usagio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				458220E68CA5FB8405E5A62E /* Debug */,
+				9FC1EAF3E49A101CB7E0CFA9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FAF4543B56DEB8BCD81F2B34 /* Build configuration list for PBXProject "Usagio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				138FF4B55ACB84B4161609D2 /* Debug */,
+				2381524C9DCF796F1B867BAB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 25C286E04973ED700B70BF3D /* Project object */;
+}
