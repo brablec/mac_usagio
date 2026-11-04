@@ -32,11 +32,19 @@ enum UsageStore {
             .appendingPathComponent("Library/Application Support/Usagio/usage.json")
     }
 
-    static func load() -> UsageData? {
-        guard let data = try? Data(contentsOf: fileURL) else { return nil }
+    static func load() -> UsageData? { loadWithError().0 }
+
+    /// Data + popis chyby (pro diagnostiku ve widgetu).
+    static func loadWithError() -> (UsageData?, String?) {
+        let data: Data
+        do { data = try Data(contentsOf: fileURL) } catch {
+            return (nil, "čtení \(fileURL.path): \((error as NSError).domain) \((error as NSError).code)")
+        }
         let dec = JSONDecoder()
         dec.dateDecodingStrategy = .iso8601
-        return try? dec.decode(UsageData.self, from: data)
+        do { return (try dec.decode(UsageData.self, from: data), nil) } catch {
+            return (nil, "dekódování: \(error)")
+        }
     }
 
     static func save(_ usage: UsageData) throws {

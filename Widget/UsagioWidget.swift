@@ -185,6 +185,12 @@ struct UsagioWidgetView: View {
             }
             Spacer(minLength: 0)
             WeekBar(snapshot: s, actual: actual, height: 10)
+            if entry.usage == nil, let e = UsageStore.loadWithError().1 {
+                Text("Bez dat: \(e)")
+                    .font(.system(size: 9))
+                    .foregroundStyle(PaceStyle.bad)
+                    .lineLimit(3)
+            }
             if let u = entry.usage {
                 Text("Aktualizováno \(u.ageText)" + (u.error.map { " · \($0)" } ?? ""))
                     .font(.system(size: 9))
