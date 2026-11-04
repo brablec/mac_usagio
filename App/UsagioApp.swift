@@ -114,7 +114,7 @@ struct ContentView: View {
                             } catch { launchAtLogin = SMAppService.mainApp.status == .enabled }
                         }
                     Spacer()
-                    Button { Task { await fetcher.refresh() } } label: {
+                    Button { Task { await fetcher.refresh(force: true) } } label: {
                         Image(systemName: "arrow.clockwise")
                     }
                     .disabled(fetcher.isLoading)

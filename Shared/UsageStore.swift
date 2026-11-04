@@ -21,6 +21,9 @@ struct UsageData: Codable, Equatable {
 }
 
 enum UsageStore {
+    /// Darwin notifikace: widget žádá aplikaci o okamžité stažení dat.
+    static let refreshNotification = "cz.brablec.usagio.refresh"
+
     /// Skutečný domovský adresář (i ze sandboxu widgetu, kde FileManager vrací kontejner).
     static var realHome: String {
         if let pw = getpwuid(getuid()), let dir = pw.pointee.pw_dir { return String(cString: dir) }

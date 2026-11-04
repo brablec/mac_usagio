@@ -1,4 +1,5 @@
 import Foundation
+import notify
 import WidgetKit
 
 /// Stahuje skutečné čerpání z endpointu, který používá i `/usage` v Claude Code.
@@ -9,17 +10,22 @@ final class UsageFetcher: ObservableObject {
     @Published private(set) var isLoading = false
 
     private var timer: Timer?
+    private var notifyToken: Int32 = NOTIFY_TOKEN_INVALID
     private let interval: TimeInterval = 5 * 60
 
     func start() {
         guard timer == nil else { return }
         Task { await refresh() }
+        // Tlačítko obnovit ve widgetu
+        notify_register_dispatch(UsageStore.refreshNotification, &notifyToken, .main) { [weak self] _ in
+            Task { @MainActor in await self?.refresh(force: true) }
+        }
         timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.refresh() }
         }
     }
 
-    func refresh() async {
+    func refresh(force: Bool = false) async {
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
@@ -35,7 +41,7 @@ final class UsageFetcher: ObservableObject {
         let changed = result != usage
         usage = result
         try? UsageStore.save(result)
-        if changed { WidgetCenter.shared.reloadAllTimelines() }
+        if changed || force { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     // MARK: - Síť

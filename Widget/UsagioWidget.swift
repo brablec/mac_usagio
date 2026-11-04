@@ -1,6 +1,7 @@
 import AppIntents
 import SwiftUI
 import WidgetKit
+import notify
 
 // MARK: - Konfigurace (pravý klik na widget → Upravit „Usagio“)
 
@@ -31,6 +32,39 @@ struct PaceConfigIntent: WidgetConfigurationIntent {
 
     var schedule: ResetSchedule {
         ResetSchedule(weekday: weekday.rawValue, hour: min(max(hour, 0), 23), minute: min(max(minute, 0), 59))
+    }
+}
+
+// MARK: - Tlačítko obnovit
+
+struct RefreshUsageIntent: AppIntent {
+    static var title: LocalizedStringResource { "Obnovit čerpání" }
+    static var isDiscoverable: Bool { false }
+
+    func perform() async throws -> some IntentResult {
+        let before = UsageStore.load()?.fetchedAt
+        notify_post(UsageStore.refreshNotification)
+        // Počkat, než aplikace stáhne nová data (max ~6 s), pak se widget překreslí.
+        for _ in 0..<30 {
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            if let now = UsageStore.load()?.fetchedAt, now != before { break }
+        }
+        return .result()
+    }
+}
+
+struct RefreshButton: View {
+    var size: CGFloat = 11
+    var body: some View {
+        Button(intent: RefreshUsageIntent()) {
+            Image(systemName: "arrow.clockwise")
+                .font(.system(size: size, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
+                .padding(4)
+                .background(Circle().fill(Color.white.opacity(0.08)))
+        }
+        .buttonStyle(.plain)
+        .help("Obnovit čerpání")
     }
 }
 
@@ -89,6 +123,11 @@ struct UsagioWidgetView: View {
     private var status: PaceStatus? { actual.map { PaceStatus(actual: $0 * 100, pace: s.fraction * 100) } }
 
     private var small: some View {
+        smallBody
+            .overlay(alignment: .topTrailing) { RefreshButton(size: 9).offset(x: 6, y: -6) }
+    }
+
+    private var smallBody: some View {
         VStack(spacing: 7) {
             PaceRing(pace: s.fraction, actual: actual, lineWidth: 11, labelInset: 2.7)
             if let status {
@@ -213,10 +252,11 @@ struct UsagioWidgetView: View {
                 .foregroundStyle(.white)
                 .fixedSize()
             Spacer(minLength: 4)
-            Text(compact ? "↻ \(s.remainingText)" : "reset \(s.resetLabel) · \(s.remainingText)")
+            Text(compact ? s.remainingText : "reset \(s.resetLabel) · \(s.remainingText)")
                 .foregroundStyle(.white.opacity(0.55))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+            RefreshButton(size: 9)
         }
         .font(.system(size: 11, weight: .semibold))
     }
