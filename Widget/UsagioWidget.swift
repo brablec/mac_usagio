@@ -3,31 +3,31 @@ import SwiftUI
 import WidgetKit
 import notify
 
-// MARK: - Konfigurace (pravý klik na widget → Upravit „Usagio“)
+// MARK: - Configuration (right-click widget → Edit “Usagio”)
 
 enum ResetWeekday: Int, AppEnum {
     case monday = 2, tuesday = 3, wednesday = 4, thursday = 5, friday = 6, saturday = 7, sunday = 1
 
-    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Den" }
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Day" }
     static var caseDisplayRepresentations: [ResetWeekday: DisplayRepresentation] {
         [
-            .monday: "Pondělí", .tuesday: "Úterý", .wednesday: "Středa", .thursday: "Čtvrtek",
-            .friday: "Pátek", .saturday: "Sobota", .sunday: "Neděle",
+            .monday: "Monday", .tuesday: "Tuesday", .wednesday: "Wednesday", .thursday: "Thursday",
+            .friday: "Friday", .saturday: "Saturday", .sunday: "Sunday",
         ]
     }
 }
 
 struct PaceConfigIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource { "Reset limitu" }
-    static var description: IntentDescription { "Kdy se resetuje týdenní limit Claude." }
+    static var title: LocalizedStringResource { "Limit reset" }
+    static var description: IntentDescription { "When your weekly Claude limit resets." }
 
-    @Parameter(title: "Den resetu", default: .saturday)
+    @Parameter(title: "Reset day", default: .saturday)
     var weekday: ResetWeekday
 
-    @Parameter(title: "Hodina", default: 2, inclusiveRange: (0, 23))
+    @Parameter(title: "Hour", default: 2, inclusiveRange: (0, 23))
     var hour: Int
 
-    @Parameter(title: "Minuta", default: 0, inclusiveRange: (0, 59))
+    @Parameter(title: "Minute", default: 0, inclusiveRange: (0, 59))
     var minute: Int
 
     var schedule: ResetSchedule {
@@ -35,16 +35,16 @@ struct PaceConfigIntent: WidgetConfigurationIntent {
     }
 }
 
-// MARK: - Tlačítko obnovit
+// MARK: - Refresh button
 
 struct RefreshUsageIntent: AppIntent {
-    static var title: LocalizedStringResource { "Obnovit čerpání" }
+    static var title: LocalizedStringResource { "Refresh usage" }
     static var isDiscoverable: Bool { false }
 
     func perform() async throws -> some IntentResult {
         let before = UsageStore.load()?.fetchedAt
         notify_post(UsageStore.refreshNotification)
-        // Počkat, než aplikace stáhne nová data (max ~6 s), pak se widget překreslí.
+        // Wait for the app to fetch fresh data (max ~6 s), then the widget redraws.
         for _ in 0..<30 {
             try? await Task.sleep(nanoseconds: 200_000_000)
             if let now = UsageStore.load()?.fetchedAt, now != before { break }
@@ -64,7 +64,7 @@ struct RefreshButton: View {
                 .background(Circle().fill(Color.white.opacity(0.08)))
         }
         .buttonStyle(.plain)
-        .help("Obnovit čerpání")
+        .help("Refresh usage")
     }
 }
 
@@ -97,12 +97,12 @@ struct PaceProvider: AppIntentTimelineProvider {
             let d = base.addingTimeInterval(Double(i) * 600)
             entries.append(PaceEntry(date: d, snapshot: PaceSnapshot(schedule: schedule, now: d), usage: usage))
         }
-        // Nová data dodá aplikace přes reloadAllTimelines; tohle je jen pojistka.
+        // The app pushes new data via reloadAllTimelines; this is just a fallback.
         return Timeline(entries: entries, policy: .after(now.addingTimeInterval(15 * 60)))
     }
 }
 
-// MARK: - Vzhled
+// MARK: - Views
 
 struct UsagioWidgetView: View {
     @Environment(\.widgetFamily) private var family
@@ -118,7 +118,7 @@ struct UsagioWidgetView: View {
     }
 
     private var s: PaceSnapshot { entry.snapshot }
-    /// 0…1, nil když data nejsou
+    /// 0…1, nil when there is no data
     private var actual: Double? { entry.usage?.weeklyPercent.map { $0 / 100 } }
     private var status: PaceStatus? { actual.map { PaceStatus(actual: $0 * 100, pace: s.fraction * 100) } }
 
@@ -153,17 +153,17 @@ struct UsagioWidgetView: View {
                 header(compact: true)
                 if let actual, let status {
                     HStack(alignment: .firstTextBaseline, spacing: 14) {
-                        mini("Vyčerpáno", (actual * 100).czPercent, PaceStyle.color(for: status))
-                        mini("Optimálně", (s.fraction * 100).czPercent, .white)
+                        mini("Used", (actual * 100).percentString, PaceStyle.color(for: status))
+                        mini("Optimal", (s.fraction * 100).percentString, .white)
                     }
                     Text(status.text + footerSuffix)
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.white.opacity(0.55))
                         .lineLimit(1).minimumScaleFactor(0.7)
                 } else {
-                    Text("Optimálně vyčerpáno")
+                    Text("Optimal usage")
                         .font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
-                    Text((s.fraction * 100).czPercent)
+                    Text((s.fraction * 100).percentString)
                         .font(.system(size: 26, weight: .bold, design: .rounded)).foregroundStyle(.white)
                 }
                 Spacer(minLength: 0)
@@ -180,14 +180,14 @@ struct UsagioWidgetView: View {
                     .frame(width: 130, height: 130)
                 VStack(alignment: .leading, spacing: 9) {
                     if let actual, let status {
-                        stat("Skutečně vyčerpáno", (actual * 100).czPercent, PaceStyle.color(for: status))
-                        stat("Optimálně", (s.fraction * 100).czPercent)
-                        stat("Stav", status.text, PaceStyle.color(for: status), size: 15)
+                        stat("Actually used", (actual * 100).percentString, PaceStyle.color(for: status))
+                        stat("Optimal", (s.fraction * 100).percentString)
+                        stat("Status", status.text, PaceStyle.color(for: status), size: 15)
                     } else {
-                        stat("Optimálně vyčerpáno", (s.fraction * 100).czPercent)
-                        stat("Zbývá", (100 - s.fraction * 100).czPercent)
+                        stat("Optimal usage", (s.fraction * 100).percentString)
+                        stat("Remaining", (100 - s.fraction * 100).percentString)
                     }
-                    stat("Denní rozpočet", "≈ " + s.dailyBudget.czPercent, size: 15)
+                    stat("Daily budget", "≈ " + s.dailyBudget.percentString, size: 15)
                 }
             }
             if let actual, s.fraction > 0.03 {
@@ -196,8 +196,8 @@ struct UsagioWidgetView: View {
                     Image(systemName: projected > 100 ? "exclamationmark.triangle.fill" : "chart.line.uptrend.xyaxis")
                         .foregroundStyle(projected > 100 ? PaceStyle.bad : PaceStyle.good)
                     Text(projected > 100
-                         ? "Při tomhle tempu dojde limit za \(PaceSnapshot.duration((1 - actual) / (actual / s.nextReset.timeIntervalSince(s.lastReset) / s.fraction)))"
-                         : "Při tomhle tempu skončíš týden na \(Int(projected.rounded())) %")
+                         ? "At this pace you'll hit the limit in \(PaceSnapshot.duration((1 - actual) / (actual / s.nextReset.timeIntervalSince(s.lastReset) / s.fraction)))"
+                         : "At this pace you'll end the week at \(Int(projected.rounded()))%")
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .font(.system(size: 12, weight: .medium))
@@ -208,9 +208,9 @@ struct UsagioWidgetView: View {
             if let sp = entry.usage?.sessionPercent {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("5h okno").foregroundStyle(.white.opacity(0.6))
+                        Text("5h window").foregroundStyle(.white.opacity(0.6))
                         Spacer()
-                        Text(sp.czPercent).foregroundStyle(.white)
+                        Text(sp.percentString).foregroundStyle(.white)
                     }
                     .font(.system(size: 11, weight: .medium))
                     GeometryReader { g in
@@ -225,13 +225,13 @@ struct UsagioWidgetView: View {
             Spacer(minLength: 0)
             WeekBar(snapshot: s, actual: actual, height: 10)
             if entry.usage == nil, let e = UsageStore.loadWithError().1 {
-                Text("Bez dat: \(e)")
+                Text("No data: \(e)")
                     .font(.system(size: 9))
                     .foregroundStyle(PaceStyle.bad)
                     .lineLimit(3)
             }
             if let u = entry.usage {
-                Text("Aktualizováno \(u.ageText)" + (u.error.map { " · \($0)" } ?? ""))
+                Text("Updated \(u.ageText)" + (u.error.map { " · \($0)" } ?? ""))
                     .font(.system(size: 9))
                     .foregroundStyle(.white.opacity(0.4))
                     .lineLimit(1)
@@ -253,7 +253,7 @@ struct UsagioWidgetView: View {
                 .fixedSize()
             Spacer(minLength: 4)
             ViewThatFits(in: .horizontal) {
-                Text(compact ? s.remainingText : "reset \(s.resetLabel) · \(s.remainingText)")
+                Text(compact ? s.remainingText : "resets \(s.resetLabel) · \(s.remainingText)")
                 Text(s.remainingText)
                 Color.clear.frame(width: 0, height: 0)
             }
@@ -287,8 +287,8 @@ struct UsagioWidget: Widget {
             UsagioWidgetView(entry: entry)
                 .containerBackground(for: .widget) { PaceStyle.background }
         }
-        .configurationDisplayName("Claude limit – tempo")
-        .description("Skutečné vs. optimální čerpání týdenního limitu.")
+        .configurationDisplayName("Claude limit pace")
+        .description("Actual vs. optimal usage of your weekly limit.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

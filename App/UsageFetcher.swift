@@ -2,8 +2,8 @@ import Foundation
 import notify
 import WidgetKit
 
-/// Stahuje skutečné čerpání z endpointu, který používá i `/usage` v Claude Code.
-/// Je to jen čtení stavu (GET), žádné volání modelu, takže z limitu nic neubírá.
+/// Fetches actual usage from the same endpoint Claude Code's `/usage` uses.
+/// It's a read-only GET with no model call, so it does not consume any of the limit.
 @MainActor
 final class UsageFetcher: ObservableObject {
     @Published private(set) var usage: UsageData? = UsageStore.load()
@@ -16,7 +16,7 @@ final class UsageFetcher: ObservableObject {
     func start() {
         guard timer == nil else { return }
         Task { await refresh() }
-        // Tlačítko obnovit ve widgetu
+        // Refresh button in the widget
         notify_register_dispatch(UsageStore.refreshNotification, &notifyToken, .main) { [weak self] _ in
             Task { @MainActor in await self?.refresh(force: true) }
         }
@@ -34,7 +34,7 @@ final class UsageFetcher: ObservableObject {
         do {
             result = try await Self.fetch()
         } catch {
-            // Ponechat poslední známé hodnoty, jen poznamenat chybu.
+            // Keep the last known values, just record the error.
             result = usage ?? UsageData(fetchedAt: .distantPast)
             result.error = (error as? FetchError)?.message ?? error.localizedDescription
         }
@@ -44,16 +44,16 @@ final class UsageFetcher: ObservableObject {
         if changed || force { WidgetCenter.shared.reloadAllTimelines() }
     }
 
-    // MARK: - Síť
+    // MARK: - Network
 
     enum FetchError: Error {
         case noToken, expired, http(Int), badData
         var message: String {
             switch self {
-            case .noToken: return "Nenašel jsem přihlášení Claude Code"
-            case .expired: return "Token vypršel – stačí použít Claude Code"
-            case .http(let c): return "Chyba serveru (\(c))"
-            case .badData: return "Neočekávaná odpověď"
+            case .noToken: return "Claude Code login not found"
+            case .expired: return "Token expired – just use Claude Code"
+            case .http(let c): return "Server error (\(c))"
+            case .badData: return "Unexpected response"
             }
         }
     }
@@ -94,7 +94,7 @@ final class UsageFetcher: ObservableObject {
         return f.date(from: s)
     }
 
-    /// Přístupový token Claude Code: Keychain (macOS), případně ~/.claude/.credentials.json.
+    /// Claude Code access token: Keychain (macOS), or ~/.claude/.credentials.json.
     private static func readToken() throws -> String {
         var raw: Data?
         let p = Process()

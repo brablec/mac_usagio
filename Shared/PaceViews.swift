@@ -28,7 +28,7 @@ enum PaceStyle {
     }
 }
 
-/// Prstenec: oblouk = skutečné čerpání (nebo tempo, když data chybí), bílá značka = kde bys měl optimálně být.
+/// Ring: arc = actual usage (or pace when there is no data), white tick = where you should optimally be.
 struct PaceRing: View {
     let pace: Double            // 0…1
     var actual: Double? = nil   // 0…1
@@ -45,7 +45,7 @@ struct PaceRing: View {
 
             if let actual, let status {
                 let c = PaceStyle.color(for: status)
-                // Optimální tempo jako jemná stopa
+                // Optimal pace as a faint trail
                 Circle()
                     .trim(from: 0, to: max(pace, 0.002))
                     .stroke(Color.white.opacity(0.13), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
@@ -71,7 +71,7 @@ struct PaceRing: View {
         }
     }
 
-    /// Bílá ryska v místě optimálního tempa.
+    /// White tick at the optimal pace position.
     private var paceMarker: some View {
         GeometryReader { geo in
             let size = min(geo.size.width, geo.size.height)
@@ -95,7 +95,7 @@ struct PaceRing: View {
                 .minimumScaleFactor(0.1)
                 .lineLimit(1)
             if showsCaption {
-                Text(actual == nil ? "optimálně" : "tempo \(Int((pace * 100).rounded())) %")
+                Text(actual == nil ? "optimal" : "pace \(Int((pace * 100).rounded()))%")
                     .font(.system(size: 22, weight: .medium))
                     .minimumScaleFactor(0.1)
                     .lineLimit(1)
@@ -106,7 +106,7 @@ struct PaceRing: View {
     }
 }
 
-/// Vodorovný pruh přes celé týdenní okno: výplň = skutečné čerpání, bílá tečka = teď (optimum).
+/// Horizontal bar across the weekly window: fill = actual usage, white dot = now (optimum).
 struct WeekBar: View {
     let snapshot: PaceSnapshot
     var actual: Double? = nil  // 0…1
@@ -160,6 +160,6 @@ struct WeekBar: View {
 }
 
 extension Double {
-    /// "62,8 %"
-    var czPercent: String { String(format: "%.1f %%", self).replacingOccurrences(of: ".", with: ",") }
+    /// "62.8%"
+    var percentString: String { String(format: "%.1f%%", self) }
 }

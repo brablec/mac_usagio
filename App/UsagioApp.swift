@@ -61,20 +61,20 @@ struct ContentView: View {
 
                 HStack(spacing: 22) {
                     if let actual, let status {
-                        stat("Vyčerpáno", (actual * 100).czPercent, PaceStyle.color(for: status))
+                        stat("Used", (actual * 100).percentString, PaceStyle.color(for: status))
                     }
-                    stat("Optimálně", (s.fraction * 100).czPercent)
-                    stat("Denně", "≈ " + s.dailyBudget.czPercent)
-                    stat("Reset za", s.remainingText)
+                    stat("Optimal", (s.fraction * 100).percentString)
+                    stat("Daily", "≈ " + s.dailyBudget.percentString)
+                    stat("Resets in", s.remainingText)
                 }
 
                 WeekBar(snapshot: s, actual: actual, height: 10)
 
                 if let sp = fetcher.usage?.sessionPercent {
                     HStack {
-                        Text("5h okno").foregroundStyle(.white.opacity(0.6))
+                        Text("5h window").foregroundStyle(.white.opacity(0.6))
                         Spacer()
-                        Text(sp.czPercent).foregroundStyle(.white)
+                        Text(sp.percentString).foregroundStyle(.white)
                     }
                     .font(.system(size: 11, weight: .medium))
                 }
@@ -106,7 +106,7 @@ struct ContentView: View {
                 }
 
                 HStack {
-                    Toggle("Spouštět při přihlášení", isOn: $launchAtLogin)
+                    Toggle("Launch at login", isOn: $launchAtLogin)
                         .toggleStyle(.checkbox)
                         .onChange(of: launchAtLogin) { _, on in
                             do {
@@ -118,7 +118,7 @@ struct ContentView: View {
                         Image(systemName: "arrow.clockwise")
                     }
                     .disabled(fetcher.isLoading)
-                    Button("Ukončit") { NSApp.terminate(nil) }
+                    Button("Quit") { NSApp.terminate(nil) }
                 }
                 .font(.system(size: 11))
 
@@ -137,22 +137,22 @@ struct ContentView: View {
     private var statusLine: String {
         var parts: [String] = []
         if let u = fetcher.usage {
-            if u.weeklyPercent != nil { parts.append("Aktualizováno \(u.ageText)") }
+            if u.weeklyPercent != nil { parts.append("Updated \(u.ageText)") }
             if let e = u.error { parts.append(e) }
         } else {
-            parts.append("Načítám čerpání…")
+            parts.append("Loading usage…")
         }
-        parts.append("Widget: pravý klik na plochu → Upravit widgety → Usagio")
+        parts.append("Widget: right-click desktop → Edit Widgets → Usagio")
         return parts.joined(separator: " · ")
     }
 
-    /// Upozorní, když se nastavený reset liší od toho, co hlásí server.
+    /// Warns when the configured reset differs from what the server reports.
     private func resetMismatch(_ s: PaceSnapshot) -> String? {
         guard let real = fetcher.usage?.weeklyResetsAt, abs(real.timeIntervalSince(s.nextReset)) > 30 * 60 else { return nil }
         let cal = Calendar.current
         let wd = cal.component(.weekday, from: real)
         let h = cal.component(.hour, from: real), m = cal.component(.minute, from: real)
-        return "Server hlásí reset \(PaceSnapshot.weekdayLong(wd)) \(h):\(String(format: "%02d", m))"
+        return "Server reports reset on \(PaceSnapshot.weekdayLong(wd)) \(h):\(String(format: "%02d", m))"
     }
 
     private func stat(_ title: String, _ value: String, _ color: Color = .white) -> some View {

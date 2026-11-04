@@ -1,12 +1,12 @@
 import Foundation
 
-/// Skutečné čerpání, které stahuje hlavní aplikace a čte widget.
+/// Actual usage, fetched by the main app and read by the widget.
 struct UsageData: Codable, Equatable {
     var fetchedAt: Date
     /// 0…100
     var weeklyPercent: Double?
     var weeklyResetsAt: Date?
-    /// 0…100 (5hodinové okno)
+    /// 0…100 (5-hour window)
     var sessionPercent: Double?
     var sessionResetsAt: Date?
     var error: String?
@@ -15,16 +15,16 @@ struct UsageData: Codable, Equatable {
 
     var ageText: String {
         let mins = Int(Date.now.timeIntervalSince(fetchedAt) / 60)
-        if mins < 1 { return "teď" }
-        return "před " + PaceSnapshot.duration(Double(mins) * 60)
+        if mins < 1 { return "just now" }
+        return PaceSnapshot.duration(Double(mins) * 60) + " ago"
     }
 }
 
 enum UsageStore {
-    /// Darwin notifikace: widget žádá aplikaci o okamžité stažení dat.
+    /// Darwin notification: the widget asks the app to fetch data right away.
     static let refreshNotification = "cz.brablec.usagio.refresh"
 
-    /// Skutečný domovský adresář (i ze sandboxu widgetu, kde FileManager vrací kontejner).
+    /// Real home directory (even from the widget sandbox, where FileManager returns the container).
     static var realHome: String {
         if let pw = getpwuid(getuid()), let dir = pw.pointee.pw_dir { return String(cString: dir) }
         return NSHomeDirectory()
@@ -37,16 +37,16 @@ enum UsageStore {
 
     static func load() -> UsageData? { loadWithError().0 }
 
-    /// Data + popis chyby (pro diagnostiku ve widgetu).
+    /// Data + error description (for widget diagnostics).
     static func loadWithError() -> (UsageData?, String?) {
         let data: Data
         do { data = try Data(contentsOf: fileURL) } catch {
-            return (nil, "čtení \(fileURL.path): \((error as NSError).domain) \((error as NSError).code)")
+            return (nil, "read \(fileURL.path): \((error as NSError).domain) \((error as NSError).code)")
         }
         let dec = JSONDecoder()
         dec.dateDecodingStrategy = .iso8601
         do { return (try dec.decode(UsageData.self, from: data), nil) } catch {
-            return (nil, "dekódování: \(error)")
+            return (nil, "decode: \(error)")
         }
     }
 
@@ -58,11 +58,11 @@ enum UsageStore {
     }
 }
 
-/// Porovnání skutečného čerpání s optimálním tempem.
+/// Actual usage compared with the optimal pace.
 enum PaceStatus {
     case under(Double), onTrack, over(Double)
 
-    /// actual i pace v procentech 0…100
+    /// actual and pace in percent 0…100
     init(actual: Double, pace: Double) {
         let diff = actual - pace
         if diff > 3 { self = .over(diff) } else if diff < -3 { self = .under(-diff) } else { self = .onTrack }
@@ -70,9 +70,9 @@ enum PaceStatus {
 
     var text: String {
         switch self {
-        case .under(let d): return "rezerva \(Int(d.rounded())) %"
-        case .onTrack: return "přesně v tempu"
-        case .over(let d): return "nad tempem o \(Int(d.rounded())) %"
+        case .under(let d): return "\(Int(d.rounded()))% under pace"
+        case .onTrack: return "right on pace"
+        case .over(let d): return "\(Int(d.rounded()))% over pace"
         }
     }
 }

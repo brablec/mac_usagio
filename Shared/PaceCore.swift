@@ -1,8 +1,8 @@
 import Foundation
 
-/// Kdy se týdenní limit resetuje (den v týdnu + čas).
+/// When the weekly limit resets (weekday + time).
 struct ResetSchedule: Equatable {
-    /// Calendar weekday: 1 = neděle, 2 = pondělí … 7 = sobota
+    /// Calendar weekday: 1 = Sunday, 2 = Monday … 7 = Saturday
     var weekday: Int
     var hour: Int
     var minute: Int
@@ -10,7 +10,7 @@ struct ResetSchedule: Equatable {
     static let `default` = ResetSchedule(weekday: 7, hour: 2, minute: 0)
 }
 
-/// Výpočet optimálního (lineárního) čerpání v aktuálním týdenním okně.
+/// Optimal (linear) usage within the current weekly window.
 struct PaceSnapshot {
     let now: Date
     let lastReset: Date
@@ -29,20 +29,20 @@ struct PaceSnapshot {
         self.lastReset = last
     }
 
-    /// 0…1 – kolik okna uplynulo = kolik by mělo být optimálně vyčerpáno.
+    /// 0…1 – fraction of the window elapsed = how much should optimally be used.
     var fraction: Double {
         let total = nextReset.timeIntervalSince(lastReset)
         guard total > 0 else { return 0 }
         return min(max(now.timeIntervalSince(lastReset) / total, 0), 1)
     }
 
-    var percentText: String { "\(Int((fraction * 100).rounded(.down))) %" }
+    var percentText: String { "\(Int((fraction * 100).rounded(.down)))%" }
 
     var percentPrecise: String {
-        String(format: "%.1f %%", fraction * 100).replacingOccurrences(of: ".", with: ",")
+        String(format: "%.1f%%", fraction * 100)
     }
 
-    /// Kolik % limitu připadá na jeden den.
+    /// Share of the limit per day, in %.
     var dailyBudget: Double { 100.0 / (nextReset.timeIntervalSince(lastReset) / 86_400) }
 
     var remainingText: String { Self.duration(nextReset.timeIntervalSince(now)) }
@@ -51,18 +51,17 @@ struct PaceSnapshot {
         "\(Self.weekdayShort(schedule.weekday)) \(schedule.hour):\(String(format: "%02d", schedule.minute))"
     }
 
-    /// Začátky jednotlivých dní okna (pro popisky v týdenním pruhu), jako zlomek 0…1.
+    /// Start of each day in the window (week bar labels), as a 0…1 fraction.
     var dayMarks: [(fraction: Double, label: String)] {
         let total = nextReset.timeIntervalSince(lastReset)
         var cal = Calendar.current
-        cal.locale = Locale(identifier: "cs_CZ")
         var result: [(Double, String)] = []
         var day = cal.startOfDay(for: lastReset)
         while day < nextReset {
             let start = max(day, lastReset)
             let f = start.timeIntervalSince(lastReset) / total
             if f < 0.96 {
-                result.append((f, Self.weekdayShort(cal.component(.weekday, from: day))))
+                result.append((f, Self.weekdayMini(cal.component(.weekday, from: day))))
             }
             guard let n = cal.date(byAdding: .day, value: 1, to: day) else { break }
             day = n
@@ -71,18 +70,22 @@ struct PaceSnapshot {
     }
 
     static func weekdayShort(_ wd: Int) -> String {
-        ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"][(wd - 1 + 7) % 7]
+        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][(wd - 1 + 7) % 7]
+    }
+
+    static func weekdayMini(_ wd: Int) -> String {
+        ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][(wd - 1 + 7) % 7]
     }
 
     static func weekdayLong(_ wd: Int) -> String {
-        ["Neděle", "Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota"][(wd - 1 + 7) % 7]
+        ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][(wd - 1 + 7) % 7]
     }
 
     static func duration(_ seconds: TimeInterval) -> String {
         let mins = max(Int(seconds / 60), 0)
         let d = mins / 1440, h = (mins % 1440) / 60, m = mins % 60
-        if d > 0 { return "\(d) d \(h) h" }
-        if h > 0 { return "\(h) h \(m) min" }
-        return "\(m) min"
+        if d > 0 { return "\(d)d \(h)h" }
+        if h > 0 { return "\(h)h \(m)m" }
+        return "\(m)m"
     }
 }
