@@ -252,10 +252,13 @@ struct UsagioWidgetView: View {
                 .foregroundStyle(.white)
                 .fixedSize()
             Spacer(minLength: 4)
-            Text(compact ? s.remainingText : "reset \(s.resetLabel) · \(s.remainingText)")
-                .foregroundStyle(.white.opacity(0.55))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            ViewThatFits(in: .horizontal) {
+                Text(compact ? s.remainingText : "reset \(s.resetLabel) · \(s.remainingText)")
+                Text(s.remainingText)
+                Color.clear.frame(width: 0, height: 0)
+            }
+            .foregroundStyle(.white.opacity(0.55))
+            .lineLimit(1)
             RefreshButton(size: 9)
         }
         .font(.system(size: 11, weight: .semibold))
