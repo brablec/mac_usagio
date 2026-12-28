@@ -6,7 +6,7 @@ A macOS widget + menu bar app that compares your **actual usage** of the weekly 
 
 - Actual usage is fetched every 5 minutes from `api.anthropic.com/api/oauth/usage` (the same source as `/usage` in Claude Code). It's a read-only request — **it does not consume any of your limit**.
 - Uses your Claude Code login (Keychain item `Claude Code-credentials`). The token is never sent anywhere else and never refreshed by the app.
-- Widget reset day + time: right-click the widget → Edit (default: Saturday 2:00 AM). The app warns you when it differs from the reset reported by the server.
+- The widget takes the weekly reset day + time from the server; the one for the menu bar app is set in its window, which warns you when the two differ.
 - Small, medium and large widgets; the large one also shows a projection to the end of the week.
 - ↻ button in the widget asks the app to refresh immediately.
 

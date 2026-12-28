@@ -1,8 +1,17 @@
 import ServiceManagement
 import SwiftUI
+import notify
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Refresh button in the widget (usagio://refresh)
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if urls.contains(UsageStore.refreshURL) { notify_post(UsageStore.refreshNotification) }
+    }
+}
 
 @main
 struct UsagioApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var fetcher = UsageFetcher()
     @AppStorage("weekday") private var weekday = ResetSchedule.default.weekday
     @AppStorage("hour") private var hour = ResetSchedule.default.hour

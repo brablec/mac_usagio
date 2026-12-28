@@ -24,6 +24,9 @@ targets:
         LSApplicationCategoryType: public.app-category.productivity
         NSHumanReadableCopyright: ""
         LSUIElement: true
+        CFBundleURLTypes:
+          - CFBundleURLName: cz.brablec.usagio
+            CFBundleURLSchemes: [usagio]
     entitlements:
       path: App/Usagio.entitlements
       properties:

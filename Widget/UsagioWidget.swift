@@ -1,69 +1,21 @@
-import AppIntents
 import SwiftUI
 import WidgetKit
-import notify
 
-// MARK: - Configuration (right-click widget → Edit “Usagio”)
-
-enum ResetWeekday: Int, AppEnum {
-    case monday = 2, tuesday = 3, wednesday = 4, thursday = 5, friday = 6, saturday = 7, sunday = 1
-
-    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Day" }
-    static var caseDisplayRepresentations: [ResetWeekday: DisplayRepresentation] {
-        [
-            .monday: "Monday", .tuesday: "Tuesday", .wednesday: "Wednesday", .thursday: "Thursday",
-            .friday: "Friday", .saturday: "Saturday", .sunday: "Sunday",
-        ]
-    }
-}
-
-struct PaceConfigIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource { "Limit reset" }
-    static var description: IntentDescription { "When your weekly Claude limit resets." }
-
-    @Parameter(title: "Reset day", default: .saturday)
-    var weekday: ResetWeekday
-
-    @Parameter(title: "Hour", default: 2, inclusiveRange: (0, 23))
-    var hour: Int
-
-    @Parameter(title: "Minute", default: 0, inclusiveRange: (0, 59))
-    var minute: Int
-
-    var schedule: ResetSchedule {
-        ResetSchedule(weekday: weekday.rawValue, hour: min(max(hour, 0), 23), minute: min(max(minute, 0), 59))
-    }
-}
+// No App Intents here on purpose: since macOS 27.3 the system ignores intents of apps
+// signed without a team ID, which leaves an intent-configured widget blank.
 
 // MARK: - Refresh button
-
-struct RefreshUsageIntent: AppIntent {
-    static var title: LocalizedStringResource { "Refresh usage" }
-    static var isDiscoverable: Bool { false }
-
-    func perform() async throws -> some IntentResult {
-        let before = UsageStore.load()?.fetchedAt
-        notify_post(UsageStore.refreshNotification)
-        // Wait for the app to fetch fresh data (max ~6 s), then the widget redraws.
-        for _ in 0..<30 {
-            try? await Task.sleep(nanoseconds: 200_000_000)
-            if let now = UsageStore.load()?.fetchedAt, now != before { break }
-        }
-        return .result()
-    }
-}
 
 struct RefreshButton: View {
     var size: CGFloat = 11
     var body: some View {
-        Button(intent: RefreshUsageIntent()) {
+        Link(destination: UsageStore.refreshURL) {
             Image(systemName: "arrow.clockwise")
                 .font(.system(size: size, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.7))
                 .padding(4)
                 .background(Circle().fill(Color.white.opacity(0.08)))
         }
-        .buttonStyle(.plain)
         .help("Refresh usage")
     }
 }
@@ -76,18 +28,19 @@ struct PaceEntry: TimelineEntry {
     let usage: UsageData?
 }
 
-struct PaceProvider: AppIntentTimelineProvider {
+struct PaceProvider: TimelineProvider {
     func placeholder(in context: Context) -> PaceEntry {
         PaceEntry(date: .now, snapshot: PaceSnapshot(schedule: .default), usage: nil)
     }
 
-    func snapshot(for configuration: PaceConfigIntent, in context: Context) async -> PaceEntry {
-        PaceEntry(date: .now, snapshot: PaceSnapshot(schedule: configuration.schedule), usage: UsageStore.load())
+    func getSnapshot(in context: Context, completion: @escaping (PaceEntry) -> Void) {
+        let usage = UsageStore.load()
+        completion(PaceEntry(date: .now, snapshot: PaceSnapshot(schedule: usage?.resetSchedule ?? .default), usage: usage))
     }
 
-    func timeline(for configuration: PaceConfigIntent, in context: Context) async -> Timeline<PaceEntry> {
-        let schedule = configuration.schedule
+    func getTimeline(in context: Context, completion: @escaping (Timeline<PaceEntry>) -> Void) {
         let usage = UsageStore.load()
+        let schedule = usage?.resetSchedule ?? .default
         let cal = Calendar.current
         let now = Date.now
         let minute = cal.component(.minute, from: now)
@@ -98,7 +51,7 @@ struct PaceProvider: AppIntentTimelineProvider {
             entries.append(PaceEntry(date: d, snapshot: PaceSnapshot(schedule: schedule, now: d), usage: usage))
         }
         // The app pushes new data via reloadAllTimelines; this is just a fallback.
-        return Timeline(entries: entries, policy: .after(now.addingTimeInterval(15 * 60)))
+        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(15 * 60))))
     }
 }
 
@@ -283,8 +236,9 @@ struct UsagioWidgetView: View {
 
 struct UsagioWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "UsagioPace", intent: PaceConfigIntent.self, provider: PaceProvider()) { entry in
+        StaticConfiguration(kind: "UsagioPace", provider: PaceProvider()) { entry in
             UsagioWidgetView(entry: entry)
+                .widgetURL(UsageStore.refreshURL) // systemSmall ignores Link, so the whole widget refreshes
                 .containerBackground(for: .widget) { PaceStyle.background }
         }
         .configurationDisplayName("Claude limit pace")

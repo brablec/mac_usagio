@@ -13,6 +13,15 @@ struct UsageData: Codable, Equatable {
 
     var isStale: Bool { Date.now.timeIntervalSince(fetchedAt) > 3600 }
 
+    /// Weekly reset as reported by the server (rounded to the minute, it may come as 0:59:59.9).
+    var resetSchedule: ResetSchedule? {
+        guard let weeklyResetsAt else { return nil }
+        let rounded = Date(timeIntervalSince1970: (weeklyResetsAt.timeIntervalSince1970 / 60).rounded() * 60)
+        let c = Calendar.current.dateComponents([.weekday, .hour, .minute], from: rounded)
+        guard let weekday = c.weekday, let hour = c.hour, let minute = c.minute else { return nil }
+        return ResetSchedule(weekday: weekday, hour: hour, minute: minute)
+    }
+
     var ageText: String {
         let mins = Int(Date.now.timeIntervalSince(fetchedAt) / 60)
         if mins < 1 { return "just now" }
@@ -21,7 +30,9 @@ struct UsageData: Codable, Equatable {
 }
 
 enum UsageStore {
-    /// Darwin notification: the widget asks the app to fetch data right away.
+    /// The widget's refresh button opens this URL, the app then fetches data right away.
+    static let refreshURL = URL(string: "usagio://refresh")!
+    /// Darwin notification with the same effect (`notifyutil -p cz.brablec.usagio.refresh`).
     static let refreshNotification = "cz.brablec.usagio.refresh"
 
     /// Real home directory (even from the widget sandbox, where FileManager returns the container).
